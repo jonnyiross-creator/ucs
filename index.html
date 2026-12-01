@@ -36,7 +36,7 @@ h1{font-size:20px;margin:0}.sub{color:var(--mute);margin:2px 0 14px}
 .scroll{overflow:auto;max-height:700px}
 .srow{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:7px 0;cursor:pointer}.srow:hover{background:var(--accf)}
 .stk{display:flex;height:18px;border-radius:5px;overflow:hidden}
-svg text{fill:var(--ink)}
+svg text{fill:var(--ink)}.rad{display:block;width:100%;height:auto;aspect-ratio:290/230;max-width:380px;margin:0 auto;overflow:visible}.two>*{min-width:0}
 </style></head><body><div class="wrap">
 <h1>University College School · 2004 A Level results</h1>
 <p class="sub">A level, AEA and dropped AS results for 103 candidates, transcribed from the 2004 pre-inspection spreadsheet. Ranked by A grades, then B, then C.</p>
@@ -178,7 +178,7 @@ GRP.forEach(([nm],i)=>{const[x,y]=pt(i,5.9);g+=`<line x1="${cx}" y1="${cy}" x2="
 g+=`<polygon points="${GA.map((v,i)=>pt(i,v).join()).join(' ')}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
 g+=`<polygon points="${sv.map((v,i)=>pt(i,v||0).join()).join(' ')}" fill="var(--accf)" stroke="var(--acc)" stroke-width="2"/>`;
 sv.forEach((v,i)=>{if(v!=null){const[x,y]=pt(i,v);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--acc)"/>`}});
-return `<svg viewBox="0 0 240 230" width="100%" role="img" aria-label="Radar of average grade by subject area">${g}</svg>`}
+return `<svg class="rad" viewBox="-25 0 290 230" role="img" aria-label="Radar of average grade by subject area">${g}</svg>`}
 function detail(p){const bars=[...p.res].sort((a,b)=>b.p-a.p).map(x=>{const av=SA[x.s].t/SA[x.s].n;return `<div class="bar"><span>${S[x.s]}</span><div class="trk"><div class="fill" style="width:${Math.max(x.p,.4)/5*100}%;background:${COL[x.g]}"></div><div class="tick" style="left:${av/5*100}%" title="Cohort average"></div></div><b>${x.g}</b></div>`}).join('');
 const ties=P.filter(q=>q.rk==p.rk).length;
 $('det').innerHTML=`<h2 style="margin:0">${p.n}</h2><div class="note">Rank ${p.rk} of ${P.length}${ties>1?' (joint with '+(ties-1)+' others)':''}</div>
