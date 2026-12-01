@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UCS 2004 · A Level Results Explorer</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a63;--line:#e3e1d9;--acc:#2f5fd0;--accf:rgba(47,95,208,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--card:#1f1f1d;--ink:#ecebe5;--mute:#9b9a92;--line:#33332f;--acc:#7da2ff;--accf:rgba(125,162,255,.25)}}
+:root[data-theme="dark"]{--bg:#151514;--card:#1f1f1d;--ink:#ecebe5;--mute:#9b9a92;--line:#33332f;--acc:#7da2ff;--accf:rgba(125,162,255,.25)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}.sub{color:var(--mute);margin:2px 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+.tabs button{cursor:pointer}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ctl input{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+#list{max-height:640px;overflow:auto;padding:4px}
+.it{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}
+.it:hover{background:var(--accf)}.it.sel{background:var(--accf);outline:1px solid var(--acc)}
+.rk{width:30px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.nm{flex:1;min-width:0}.nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.mini{display:flex;gap:2px;margin-top:4px}.mini i{width:20px;height:6px;border-radius:2px}.sc{min-width:36px;text-align:center;font-weight:700;color:#fff;border-radius:8px;padding:4px 0;font-size:13px}
+
+.leg{display:flex;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin:6px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.stat{border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-align:center}.stat b{display:block;font-size:18px}
+.two{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:start}@media(max-width:620px){.two{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center;margin:6px 0}
+.trk{position:relative;height:16px;background:var(--line);border-radius:5px}.fill{height:100%;border-radius:5px}
+.tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.7}
+.note{color:var(--mute);font-size:12px}.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-size:12px}
+.scroll{overflow:auto;max-height:700px}
+.srow{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:7px 0;cursor:pointer}.srow:hover{background:var(--accf)}
+.stk{display:flex;height:18px;border-radius:5px;overflow:hidden}
+svg text{fill:var(--ink)}
+</style></head><body><div class="wrap">
+<h1>University College School · 2004 A Level results</h1>
+<p class="sub">A level, AEA and dropped AS results for 103 candidates, transcribed from the 2004 pre-inspection spreadsheet. Ranked by A grades, then B, then C.</p>
+<div class="tabs"><button data-t="s" class="on">Students</button><button data-t="h">Heatmap</button><button data-t="u">Subjects</button></div>
+<div id="v-s">
+<div class="ctl"><input id="q" placeholder="Search name or subject…" autocomplete="off"><select id="fs"></select><select id="fg"><option value="">any grade</option><option value="5">A only</option><option value="4">B or better</option><option value="3">C or better</option></select><select id="so"><option value="r">Sort: performance (rank)</option><option value="s">Sort: overall score</option><option value="n">Sort: surname A–Z</option></select></div>
+<div class="grid"><div class="card" id="list"></div><div class="card" id="det"></div></div></div>
+<div id="v-h" hidden><div class="card"><div class="leg" id="leg1"></div><p class="note">Each row is a candidate (best first), each column a subject. Click a row to open that candidate.</p><div class="scroll" id="heat"></div></div></div>
+<div id="v-u" hidden><div class="card"><div class="leg" id="leg2"></div><p class="note">Grade mix per subject, strongest first. Click a subject to see who took it.</p><div id="subs"></div></div></div>
+<p class="note" style="margin-top:14px">Grades read from a low-resolution scan and checked against the school’s own printed subject totals; spot-check names that matter. AEA: D distinction, M merit, U unclassified. Overall score is the average A level grade scaled so all A = 100 (A 100, B 80, C 60, D 40, E 20, U 0). Rank counts A grades first, so the two can differ.</p>
+</div>
+<script>
+const S={Ar:'Art',Bi:'Biology',Ch:'Chemistry',DT:'D&T Product Design',Dr:'Drama',Ec:'Economics',EL:'Eng Lit',Fr:'French',Gg:'Geography',Gl:'Geology',Gm:'German',GP:'Gov & Pol',Gk:'Greek Classical',Hb:'Hebrew Modern',Hi:'History',IC:'ICT',La:'Latin',Ma:'Maths',MF:'Further Maths',Mu:'Music',Pl:'Philosophy',Py:'Physics',Sp:'Spanish'};
+const GR={A:5,B:4,C:3,D:2,E:1,U:0},COL={A:'#1D9E75',B:'#6FB04A',C:'#E3B505',D:'#EA8A3A',E:'#D8453B',U:'#8E2D2D'};
+const GRP=[['Sciences',['Bi','Ch','Py','Gl']],['Maths & ICT',['Ma','MF','IC']],['Social sci.',['Ec','GP','Gg','Hi','Pl']],['Lang. & lit.',['EL','Fr','Gm','La','Sp','Gk','Hb']],['Creative',['Ar','DT','Dr','Mu']]];
+const RAW=`ABIOLA Oladipo|ChA EcA HiB||A Biology
+ALI Shahzad|BiA ChA MaA PyB||
+ANASTASI Costas|EcA FrA MaA||B Philosophy
+BARNETT Nicholas|ELA GgA HiB LaA|Geog M|
+BERKLEY Adam|HiB MaA MFB PyA|Phys U|
+BHATT Yash|ChB EcA FrB MaB||
+BIER Jonathan|EcA MaA MFA PyA||
+BLICK Adam|ArA EcB FrB LaB||
+BOWRY Sanjay|EcC GPC ICB MaC||
+CARSON Oliver|BiA ChA EcA||C History
+CHAPMAN Ian|ELA GgA HiA||B Latin
+CHEUNG Robert|EcA MaB PyD||C ICT
+CONAWAY Daniel|BiA ChA MaA||A German
+CONWELL Matthew|EcB HiD ICC||E Maths
+CURTIS Charles|EcB GgC MaC||D Spanish
+DEACON James|ELA HiC SpC||D Biology
+DEAN Jonathan|DrC ELB HiC||U Economics
+DENSELOW Toby|BiB ChB HiA||A Geography
+DEXTER Lincoln|ArB MaB PyA||C History
+DUARTE Leo|HiB MuA SpA||A English, C Latin
+EID Lionel|ArB PyE SpA||C ICT, D Maths
+ELVEY Justin|EcC LaB MaC||C Politics
+EVANS Calum|ArB GPB HiB||B English
+FERRIS Robert|ArC MaB PyD||C ICT
+FRANGESKIDES Alex|DrB ELB GPD||E Spanish
+FRAZER Christopher|EcC ICC MaC||E History
+FREEMAN Joel|EcA GPA HiA MaA||
+GIL Bruno|BiA ChA ELA GgA||
+GOODSTONE Jonathan|DrB ELA HiA PlA||
+GOTT M Felix|FrA GmB HiA||B Chemistry
+GREENSTREET-MAJ.|DTB MaB PyB||B Philosophy
+GREGORY Harry|EcE FrD ICD||C Art
+GVIRTZMAN Zachary|EcA ELA PlA||A Music
+HALE Richard|BiB ChA MaB PyA|Chem U, Phys U|
+HALPERIN Daniel|BiA ChB EcA ELA||
+HARVEY Paul|FrC LaC PlB||B History
+HERSHAM Alexander|EcA GPA HiB MaA||
+HODGES Benjamin|FrA HiB SpB||B Art
+HUDSON Howard|ArA DrB MuA||B History
+HUDSON Nicholas|EcA GgC MaD||D French
+HYMAN Stefan|ChA HiB SpA||A Biology
+HYNES Ossian|ArA MaA MFA PyA||
+JOURDAN Ramsay|BiA ELA FrA LaA||
+KANFER David|ChB HbA MaA PyB SpA||
+KAYE Daniel|ArA GlB HiB||A Geography
+KESHWANI Karim-Ali|BiA ChA MaA||A Economics
+KHAN Fraz|EcB ICB MaB PyC||
+KING Daniel|ELA HiB PlB||B French
+KRAUZE Gabriel|ELA FrB HiB||U Biology
+LAKANI Nealan|ArB EcA MaB||C History
+LEAF Simon|EcA GgA GPA||B English
+LITTLEJOHN Oliver|HiB MaB PyC||B English
+LYONS Edwin|GgD ICB PyE||U Maths
+MA Timothy|ICA MaA MFA PyA||
+MARKER Rustom|DTB GPC HiC||E Economics
+MASOLIVER Daniel|GPA LaA PlA SpA||A History
+MASSEY Daniel|EcA ELA MaA PyA||
+McCLENAHAN Alasdair|GkA LaA MaA PyC||
+MEGERISI Hani|ELB GPB HiB||D Biology
+MURRAY Daniel|ELA GPA HiB||B Geography
+NEWMAN Oliver|EcB GPB HiB MaD||
+NOMIKOS Petros|ChB MaA PyB|Chem U|C Further Maths
+OKIN Daniel|EcB HiC MaB||D Philosophy
+OLIVER Sam|ELA FrA SpA||B History
+OZKURAL Eren|ArD GPC HiD||D Drama
+PASVOL Thomas|BiA ChA MaA||B Economics
+PATEL Dhivesh|BiA ChA MaA PyA||
+PATEL Kiran|EcD ICB MaC||E Spanish
+PERRY Edmund|DrB ELA FrA GmA||
+PHILIPP Charles|EcB ELA GgA GPA||
+PILBEAM Llewellyn|ChA GlA MaA PyA|Chem D, Phys U|
+RAFIEE Siam|EcA MaA MFA PyA|Maths D|
+RAFTERY Ciaran|ChD ELC HiD||U Biology
+RAHAMIM James|FrA HiA ICA MaA||
+RAHMAN Shameem|EcA FrC GgB||E Maths
+RALTON Joshua|EcD GPC HiC||E Spanish
+ROBSON Benjamin|ArC GPD ICC||C English
+ROBSON Leo|ELA GkA HiA LaA||
+RODNEY Simon|BiA ChA MaA PyA|Bio M, Chem U, Phys M|
+ROSENTHAL Thomas|ArB ELA PlB||D History
+ROSS Jonathan|GPB MuA PlA||A History
+RUSSELL Benjamin|FrA GmA GPA HiA||
+SADRI Mahyar|ArA ELA MaC PyC||
+SANDGROUND Daniel|EcB GgB HiC||C Maths
+SCHEINER Jason|DrC EcB GPB||E History
+SEALE Anthony|DTA GgA MaA PyA|Geog D, Phys U|
+SHAW Neilan|BiB ChB ELA||C Physics
+SRAI Pawandeep|ELA LaC MaC||D French
+STAGNELL Sami|BiB ChA PyC||A History
+SUISSA Adam|ArB GPA HiA||B Philosophy
+TAYEBI Arya-Amir|ELA FrB MaA PyB||
+TERRY William|EcA GgA LaA||B History
+VAGHELA Jiten|BiA ChA MaA||B Physics
+VAN EMDEN Elliot|EcB GPB HiB||D ICT
+VESTER Joseph|ELA HiA PlA PyA||
+VOULTERS Joshua|GgA HiB PlB||C Biology
+WADHWANI Ashish|EcB FrA GmA MaA||
+WARD Daniel|ELB GPC HiC||C Philosophy
+WHITE Jonathan|EcA ELA GmA HiB||
+WHITEMAN Samuel|DrC GgB HiB||C ICT
+WILLS Jerome|ELB FrB HiC||E Latin
+WONG Derek|EcA MaA MFA PyA|Maths U|
+ZABCI Mert|EcA GPB HiA||B ICT`;
+const P=RAW.split('\n').map(l=>{const[n,r,a,s]=l.split('|');const res=r.split(' ').map(x=>({s:x.slice(0,2),g:x[2],p:GR[x[2]]}));const c={};'ABCDEU'.split('').forEach(g=>c[g]=res.filter(x=>x.g==g).length);
+return{n,res,aea:a,as:s,c,sc:Math.round(res.reduce((t,x)=>t+x.p,0)/res.length*20),hay:(n+' '+res.map(x=>S[x.s]).join(' ')).toLowerCase()}});
+const key=p=>[-p.c.A,-p.c.B,-p.c.C,p.c.D+p.c.E+p.c.U];
+P.sort((a,b)=>{const x=key(a),y=key(b);for(let i=0;i<4;i++)if(x[i]!=y[i])return x[i]-y[i];return a.n<b.n?-1:1});
+P.forEach((p,i)=>{p.rk=i&&key(P[i-1]).join()==key(p).join()?P[i-1].rk:i+1});
+const SA={};P.forEach(p=>p.res.forEach(x=>{(SA[x.s]=SA[x.s]||{n:0,t:0,g:{A:0,B:0,C:0,D:0,E:0,U:0}});const o=SA[x.s];o.n++;o.t+=x.p;o.g[x.g]++}));
+const GA=GRP.map(([_,ss])=>{let n=0,t=0;ss.forEach(s=>{if(SA[s]){n+=SA[s].n;t+=SA[s].t}});return t/n});
+let sel=P[0],$=i=>document.getElementById(i);
+const leg=Object.entries(COL).map(([g,c])=>`<span><i style="background:${c}"></i>${g}</span>`).join('');
+$('leg1').innerHTML=leg;$('leg2').innerHTML=leg;
+$('fs').innerHTML='<option value="">any subject</option>'+Object.entries(S).sort((a,b)=>a[1]<b[1]?-1:1).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+const scol=s=>COL[s>=90?'A':s>=70?'B':s>=50?'C':s>=30?'D':'E'];
+function filt(){const q=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),fs=$('fs').value,fg=+$('fg').value||0;
+let r=P.filter(p=>q.every(t=>p.hay.includes(t))&&(!fs&&!fg||p.res.some(x=>(!fs||x.s==fs)&&x.p>=(fg||0))));
+const m=$('so').value;if(m=='n')r=[...r].sort((a,b)=>a.n.localeCompare(b.n,'en',{sensitivity:'base'}));if(m=='s')r=[...r].sort((a,b)=>b.sc-a.sc||a.rk-b.rk||a.n.localeCompare(b.n));return r}
+function list(){const r=filt();$('list').innerHTML=r.length?r.map(p=>`<div class="it ${p==sel?'sel':''}" data-n="${p.n}"><span class="rk">${p.rk}</span><span class="nm"><b>${p.n}</b><span class="sum">${'ABCDEU'.split('').filter(g=>p.c[g]).map(g=>p.c[g]+g).join(' ')}</span><div class="mini">${p.res.map(x=>`<i style="background:${COL[x.g]}" title="${S[x.s]} ${x.g}"></i>`).join('')}</div></span><span class="sc" style="background:${scol(p.sc)}" title="Overall score">${p.sc}</span></div>`).join(''):'<p class="note">No candidates match.</p>'}
+function radar(p){const cx=120,cy=115,R=80,N=5;const ang=i=>-Math.PI/2+i*2*Math.PI/N;const pt=(i,v)=>[cx+R*v/5*Math.cos(ang(i)),cy+R*v/5*Math.sin(ang(i))];
+const sv=GRP.map(([_,ss])=>{const a=p.res.filter(x=>ss.includes(x.s));return a.length?a.reduce((t,x)=>t+x.p,0)/a.length:null});
+let g='';[1,2,3,4,5].forEach(l=>g+=`<polygon points="${GRP.map((_,i)=>pt(i,l).join()).join(' ')}" fill="none" stroke="var(--line)"/>`);
+GRP.forEach(([nm],i)=>{const[x,y]=pt(i,5.9);g+=`<line x1="${cx}" y1="${cy}" x2="${pt(i,5)[0]}" y2="${pt(i,5)[1]}" stroke="var(--line)"/><text x="${x}" y="${y}" font-size="10" text-anchor="middle" dominant-baseline="middle" opacity="${sv[i]==null?.4:1}">${nm}</text>`});
+g+=`<polygon points="${GA.map((v,i)=>pt(i,v).join()).join(' ')}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+g+=`<polygon points="${sv.map((v,i)=>pt(i,v||0).join()).join(' ')}" fill="var(--accf)" stroke="var(--acc)" stroke-width="2"/>`;
+sv.forEach((v,i)=>{if(v!=null){const[x,y]=pt(i,v);g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--acc)"/>`}});
+return `<svg viewBox="0 0 240 230" width="100%" role="img" aria-label="Radar of average grade by subject area">${g}</svg>`}
+function detail(p){const bars=[...p.res].sort((a,b)=>b.p-a.p).map(x=>{const av=SA[x.s].t/SA[x.s].n;return `<div class="bar"><span>${S[x.s]}</span><div class="trk"><div class="fill" style="width:${Math.max(x.p,.4)/5*100}%;background:${COL[x.g]}"></div><div class="tick" style="left:${av/5*100}%" title="Cohort average"></div></div><b>${x.g}</b></div>`}).join('');
+const ties=P.filter(q=>q.rk==p.rk).length;
+$('det').innerHTML=`<h2 style="margin:0">${p.n}</h2><div class="note">Rank ${p.rk} of ${P.length}${ties>1?' (joint with '+(ties-1)+' others)':''}</div>
+<div class="stats"><div class="stat" style="border-color:${scol(p.sc)}"><b style="color:${scol(p.sc)}">${p.sc}</b>Score /100</div>${'ABCDEU'.split('').filter(g=>p.c[g]).map(g=>`<div class="stat" style="border-color:${COL[g]}"><b style="color:${COL[g]}">${p.c[g]}</b>${g}</div>`).join('')}</div>
+<div class="two"><div>${radar(p)}<div class="note">Average grade by subject area. Dashed line is the cohort average; faded labels are areas not taken.</div></div>
+<div><b>By subject</b> <span class="note">(black tick = cohort average)</span>${bars}</div></div>
+<div style="margin-top:10px">${p.aea?`<div><b>AEA</b> ${p.aea.split(', ').map(t=>`<span class="tag">${t.replace(/ D$/,' · Distinction').replace(/ M$/,' · Merit').replace(/ U$/,' · Unclassified')}</span>`).join('')}</div>`:''}
+${p.as?`<div><b>Dropped AS</b> ${p.as.split(', ').map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}</div>`}
+function heat(){const ks=Object.keys(S).filter(k=>SA[k]),cw=22,rh=15,lx=150,top=96;
+let g='';ks.forEach((k,i)=>g+=`<text transform="translate(${lx+i*cw+cw/2+3},${top-6}) rotate(-60)" font-size="10">${S[k]}</text>`);
+P.forEach((p,r)=>{const y=top+r*rh;g+=`<g class="hr" data-n="${p.n}" style="cursor:pointer"><rect x="0" y="${y}" width="${lx+ks.length*cw}" height="${rh}" fill="transparent"/><text x="${lx-6}" y="${y+11}" font-size="10" text-anchor="end">${p.n.slice(0,22)}</text>`;
+ks.forEach((k,i)=>{const x=p.res.find(z=>z.s==k);g+=`<rect x="${lx+i*cw}" y="${y+1}" width="${cw-2}" height="${rh-2}" rx="3" fill="${x?COL[x.g]:'var(--line)'}" opacity="${x?1:.35}"><title>${p.n}: ${S[k]}${x?' '+x.g:' (not taken)'}</title></rect>`});g+='</g>'});
+$('heat').innerHTML=`<svg width="${lx+ks.length*cw+10}" height="${top+P.length*rh+6}">${g}</svg>`}
+function subs(){const ks=Object.keys(SA).sort((a,b)=>{const f=k=>(SA[k].g.A*5+SA[k].g.B*4)/SA[k].n;return f(b)-f(a)});
+$('subs').innerHTML=ks.map(k=>{const o=SA[k];return `<div class="srow" data-s="${k}"><b>${S[k]}</b><div class="stk">${'ABCDEU'.split('').filter(g=>o.g[g]).map(g=>`<div title="${g}: ${o.g[g]}" style="width:${o.g[g]/o.n*100}%;background:${COL[g]}"></div>`).join('')}</div><span class="note">${o.n} entries · avg ${(o.t/o.n).toFixed(1)}</span></div>`}).join('')}
+function show(t){['s','h','u'].forEach(x=>$('v-'+x).hidden=x!=t);document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
+document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+['q','fs','fg','so'].forEach(i=>$(i).addEventListener('input',list));
+$('list').onclick=e=>{const d=e.target.closest('.it');if(d){sel=P.find(p=>p.n==d.dataset.n);list();detail(sel)}};
+$('heat').onclick=e=>{const d=e.target.closest('.hr');if(d){sel=P.find(p=>p.n==d.dataset.n);show('s');list();detail(sel)}};
+$('subs').onclick=e=>{const d=e.target.closest('.srow');if(d){$('fs').value=d.dataset.s;show('s');list()}};
+list();detail(sel);heat();subs();
+</script></body></html>
